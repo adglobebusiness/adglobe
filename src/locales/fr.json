@@ -1,0 +1,21 @@
+{
+  "brand": "Amamaza",
+  "tagline": "Découvrez les annonces. Contactez directement.",
+  "searchPlaceholder": "Rechercher produits, services, entreprises et plus",
+  "signIn": "Se connecter",
+  "signUp": "Créer un compte",
+  "member": "Membre",
+  "advertiser": "Annonceur",
+  "startAdvertising": "Commencer à annoncer",
+  "browse": "Voir les annonces",
+  "country": "Pays",
+  "city": "Ville",
+  "category": "Catégorie",
+  "email": "E-mail",
+  "password": "Mot de passe",
+  "fullName": "Nom complet",
+  "continue": "Continuer",
+  "memberDescription": "Enregistrez les annonces et discutez avec les annonceurs.",
+  "advertiserDescription": "Publiez des annonces et gérez votre compte publicitaire.",
+  "language": "Langue"
+}
