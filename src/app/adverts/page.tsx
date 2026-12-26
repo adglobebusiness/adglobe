@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 
+export const instant = false
+
 type SearchParams = {
   search?: string
   category?: string

@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import ReportAdvertButton from '@/components/ReportAdvertButton'
 
+export const instant = false
+
 export default async function AdvertDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createClient()
