@@ -6,11 +6,33 @@ export const instant = false
 
 export default async function NewAdvertPage() {
   const supabase = await createClient()
-  const { data: categories } = await supabase
+  const { data: dbCategories } = await supabase
     .from('categories')
     .select('id,name')
     .eq('approved', true)
     .order('name')
+
+  const fallbackCategories = [
+    { id: 1, name: 'Shopping and Fashion' },
+    { id: 2, name: 'Electronics' },
+    { id: 3, name: 'Food and Farming' },
+    { id: 4, name: 'Property' },
+    { id: 5, name: 'Vehicles' },
+    { id: 6, name: 'Home and Repair Services' },
+    { id: 7, name: 'Professional Services' },
+    { id: 8, name: 'Transport' },
+    { id: 9, name: 'Jobs' },
+    { id: 10, name: 'Education' },
+    { id: 11, name: 'Health and Beauty' },
+    { id: 12, name: 'Travel and Hotels' },
+    { id: 13, name: 'Arts, Artists and Entertainment' },
+    { id: 14, name: 'Sports' },
+    { id: 15, name: 'Industry and Wholesale' },
+    { id: 16, name: 'Community, Charity and Religion' },
+    { id: 17, name: 'Events' },
+    { id: 18, name: 'Other' },
+  ]
+  const categories = dbCategories?.length ? dbCategories : fallbackCategories
 
   return (
     <main className="min-h-screen bg-[#f7f8f5] px-5 py-8 sm:px-8">

@@ -2,68 +2,118 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 
-const advertSchema = z.object({
+const multipartSchema = z.object({
   title: z.string().trim().min(3).max(120),
   details: z.string().trim().min(10).max(3000),
   style: z.enum(['photos', 'videos', 'text']),
-  categoryId: z.number().int().positive().nullable(),
-  customCategory: z.string().trim().max(80).nullable(),
+  categoryId: z.coerce.number().int().positive().nullable(),
+  categoryName: z.string().trim().max(80),
+  customCategory: z.string().trim().max(80),
   country: z.string().trim().min(2).max(80),
   city: z.string().trim().max(80),
-  price: z.number().finite().nonnegative().nullable(),
-}).refine((value) => value.categoryId !== null || Boolean(value.customCategory), {
-  message: 'A category or suggested category is required.',
+  price: z.coerce.number().finite().nonnegative().nullable(),
 })
 
 export async function POST(request: Request) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) {
-    return NextResponse.json({ error: 'Sign in to submit an advert.' }, { status: 401 })
-  }
+  if (!user) return NextResponse.json({ error: 'Sign in to submit an advert.' }, { status: 401 })
 
   const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single()
-
+    .from('profiles').select('role').eq('id', user.id).single()
   if (!profile || !['advertiser', 'admin'].includes(profile.role)) {
     return NextResponse.json({ error: 'Advertiser access is required.' }, { status: 403 })
   }
 
-  const parsed = advertSchema.safeParse(await request.json())
+  const form = await request.formData()
+  const rawPrice = String(form.get('price') || '').trim()
+  const rawCategoryId = String(form.get('categoryId') || '').trim()
+  const parsed = multipartSchema.safeParse({
+    title: form.get('title'),
+    details: form.get('details'),
+    style: form.get('style'),
+    categoryId: rawCategoryId || null,
+    categoryName: String(form.get('categoryName') || ''),
+    customCategory: String(form.get('customCategory') || ''),
+    country: form.get('country'),
+    city: String(form.get('city') || ''),
+    price: rawPrice || null,
+  })
+
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Invalid advert.' }, { status: 400 })
   }
 
   const value = parsed.data
-
-  const { error } = await supabase.from('adverts').insert({
-    advertiser_id: user.id,
-    title: value.title,
-    details: value.details,
-    style: value.style,
-    category_id: value.categoryId,
-    custom_category: value.customCategory,
-    country: value.country,
-    city: value.city || null,
-    price: value.price,
-    status: 'pending',
-  })
-
-  if (error) {
-    return NextResponse.json({ error: 'The advert could not be submitted.' }, { status: 500 })
+  if (!value.categoryId && !value.customCategory) {
+    return NextResponse.json({ error: 'A category or suggested category is required.' }, { status: 400 })
   }
 
-  if (value.customCategory) {
+  let categoryId = value.categoryId
+  if (categoryId) {
+    const { data: category } = await supabase
+      .from('categories').select('id').eq('id', categoryId).eq('approved', true).maybeSingle()
+    if (!category) categoryId = null
+  }
+
+  const suggestedCategory = value.customCategory || (!categoryId ? value.categoryName : null)
+  const { data: advert, error: advertError } = await supabase
+    .from('adverts')
+    .insert({
+      advertiser_id: user.id,
+      title: value.title,
+      details: value.details,
+      style: value.style,
+      category_id: categoryId,
+      custom_category: suggestedCategory,
+      country: value.country,
+      city: value.city || null,
+      price: value.price,
+      status: 'pending',
+    })
+    .select('id')
+    .single()
+
+  if (advertError || !advert) {
+    return NextResponse.json({ error: advertError?.message || 'The advert could not be submitted.' }, { status: 500 })
+  }
+
+  if (suggestedCategory) {
     await supabase.from('category_requests').insert({
       requester_id: user.id,
-      name: value.customCategory,
+      name: suggestedCategory,
       country: value.country,
     })
   }
 
-  return NextResponse.json({ success: true })
+  const files = form.getAll('files').filter((item): item is File => item instanceof File)
+  for (const [index, file] of files.entries()) {
+    if (!file.size) continue
+    const isPhoto = file.type.startsWith('image/')
+    const isVideo = file.type.startsWith('video/')
+    if ((value.style === 'photos' && (!isPhoto || file.size > 5 * 1024 * 1024)) ||
+        (value.style === 'videos' && (!isVideo || file.size > 25 * 1024 * 1024))) {
+      return NextResponse.json({ error: 'One uploaded file exceeds the allowed type or size.' }, { status: 400 })
+    }
+
+    const extension = file.name.includes('.') ? file.name.split('.').pop()?.toLowerCase() : 'bin'
+    const path = `${user.id}/${advert.id}/${index}.${extension}`
+    const { error: uploadError } = await supabase.storage
+      .from('advert-media')
+      .upload(path, file, { contentType: file.type, upsert: false })
+
+    if (uploadError) {
+      return NextResponse.json({ error: 'Media could not be uploaded.' }, { status: 500 })
+    }
+
+    await supabase.from('advert_media').insert({
+      advert_id: advert.id,
+      kind: isPhoto ? 'photo' : 'video',
+      storage_path: path,
+      alt_text: `${value.title} ${isPhoto ? 'photo' : 'video'}`,
+      sort_order: index,
+    })
+  }
+
+  return NextResponse.json({ success: true, advertId: advert.id })
 }
