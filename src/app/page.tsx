@@ -1,9 +1,22 @@
 import Link from 'next/link'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
+import { createClient } from '@/lib/supabase/server'
+
+export const instant = false
 
 const categories = ['Shopping', 'Electronics', 'Property', 'Vehicles', 'Jobs', 'Services']
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const role = user?.user_metadata.role
+  const { data: latestAdverts } = await supabase
+    .from('adverts')
+    .select('id,title,details,price,currency,country,city,status')
+    .eq('status', 'approved')
+    .eq('is_sold', false)
+    .order('created_at', { ascending: false })
+    .limit(6)
   return (
     <div className="min-h-screen bg-[#f7f8f5] text-zinc-950">
       <header className="border-b border-zinc-200 bg-white">
@@ -11,8 +24,11 @@ export default function Home() {
           <Link href="/" className="text-2xl font-black tracking-tight text-emerald-800" aria-label="Amamaza home">Amamaza</Link>
           <nav className="flex items-center gap-3" aria-label="Account navigation">
             <LanguageSwitcher />
-            <Link href="/sign-in" className="hidden h-11 items-center rounded-md px-4 font-bold sm:flex">Sign in</Link>
-            <Link href="/sign-up" className="flex h-11 items-center rounded-md bg-emerald-700 px-5 font-bold text-white hover:bg-emerald-800">Create account</Link>
+            {user ? (
+              <><Link href={role === 'advertiser' || role === 'admin' ? '/advertiser' : '/member'} className="h-11 rounded-md border border-emerald-700 px-4 py-3 font-bold text-emerald-800">Dashboard</Link><form action="/api/auth/signout" method="post"><button type="submit" className="hidden h-11 rounded-md px-3 font-bold sm:block">Log out</button></form></>
+            ) : (
+              <><Link href="/sign-in" className="hidden h-11 items-center rounded-md px-4 font-bold sm:flex">Sign in</Link><Link href="/sign-up" className="flex h-11 items-center rounded-md bg-emerald-700 px-5 font-bold text-white hover:bg-emerald-800">Create account</Link></>
+            )}
           </nav>
         </div>
       </header>
@@ -32,6 +48,11 @@ export default function Home() {
               <button type="submit" className="h-12 rounded-md bg-emerald-700 px-5 font-bold text-white hover:bg-emerald-800">Search</button>
             </form>
           </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
+          <div className="mb-6"><p className="text-sm font-bold text-emerald-700">Latest</p><h2 className="mt-1 text-3xl font-black">Approved adverts</h2></div>
+          {latestAdverts?.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{latestAdverts.map((advert) => <article key={advert.id} className="rounded-lg border border-zinc-200 bg-white p-5"><h3 className="text-xl font-black">{advert.title}</h3><p className="mt-2 line-clamp-3 text-zinc-700">{advert.details}</p><p className="mt-4 font-bold">{advert.price ? `${advert.price} ${advert.currency}` : 'Price on request'}</p><p className="mt-1 text-sm text-zinc-600">{advert.city ? `${advert.city}, ` : ''}{advert.country}</p><Link href={`/adverts/${advert.id}`} className="mt-5 inline-flex h-11 items-center rounded-md border border-emerald-700 px-4 font-bold text-emerald-800">View advert</Link></article>)}</div> : <div className="rounded-lg border border-dashed border-zinc-300 bg-white p-8 text-center"><p className="font-bold">No approved adverts yet</p><p className="mt-2 text-zinc-600">Advertisers can post; approved adverts appear here after admin review.</p></div>}
         </section>
 
         <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
