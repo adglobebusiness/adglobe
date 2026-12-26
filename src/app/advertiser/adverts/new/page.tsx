@@ -2,6 +2,8 @@ import Link from 'next/link'
 import AdvertCreateForm from '@/components/AdvertCreateForm'
 import { createClient } from '@/lib/supabase/server'
 
+export const instant = false
+
 export default async function NewAdvertPage() {
   const supabase = await createClient()
   const { data: categories } = await supabase

@@ -35,3 +35,13 @@ Open `http://localhost:3000`.
 ## Security
 
 Never commit `.env.local`, Supabase service-role keys or payment credentials. Keep server-only secrets outside browser code. SQL migrations enable Row Level Security and add policies for profile access.
+
+## Phase 2 test
+
+1. Run `supabase/migrations/20261226000002_phase2_adverts.sql` in the Supabase SQL editor.
+2. Restart `npm run dev`.
+3. Open `/adverts` and test search by text, category and country.
+4. Sign in as an advertiser and open `/advertiser/adverts/new`.
+5. Submit a valid advert and confirm it appears as `pending` in Supabase.
+6. Change the advert status to `approved` in Supabase for a public test, then reopen `/adverts`.
+7. Open an approved advert and submit a report while signed in.
