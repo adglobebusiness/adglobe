@@ -9,7 +9,11 @@ const categories = ['Shopping', 'Electronics', 'Property', 'Vehicles', 'Jobs', '
 export default async function Home() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  const role = user?.user_metadata.role
+  let role = user?.user_metadata.role
+  if (user) {
+    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+    if (profile?.role) role = profile.role
+  }
   const { data: latestAdverts } = await supabase
     .from('adverts')
     .select('id,title,details,price,currency,country,city,status')

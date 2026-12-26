@@ -2,10 +2,12 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import AdvertCreateForm from '@/components/AdvertCreateForm'
 import { createClient } from '@/lib/supabase/server'
+import { connection } from 'next/server'
 
 export const instant = false
 
 export default async function NewAdvertPage() {
+  await connection()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/sign-in')

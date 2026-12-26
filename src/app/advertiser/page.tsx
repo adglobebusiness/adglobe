@@ -37,6 +37,7 @@ export default async function AdvertiserDashboard() {
           <Link href="/adverts" className="flex h-12 items-center gap-3 rounded-md px-3 font-bold hover:bg-zinc-100"><MessageCircle size={20} />Chats</Link>
           <Link href="/advertiser" className="flex h-12 items-center gap-3 rounded-md px-3 font-bold hover:bg-zinc-100"><WalletCards size={20} />Payments</Link>
           <Link href="#profile" className="flex h-12 items-center gap-3 rounded-md px-3 font-bold hover:bg-zinc-100"><UserRound size={20} />Profile</Link>
+          {(profile?.role === 'admin' || user.user_metadata.role === 'admin') && <Link href="/admin" className="flex h-12 items-center gap-3 rounded-md px-3 font-bold text-emerald-800 hover:bg-emerald-50"><LayoutDashboard size={20} />Admin panel</Link>}
           <form action="/api/auth/signout" method="post" className="mt-auto"><button type="submit" className="h-12 w-full rounded-md border border-zinc-300 px-3 text-left font-bold hover:bg-zinc-100">Log out</button></form>
         </nav>
       </aside>
