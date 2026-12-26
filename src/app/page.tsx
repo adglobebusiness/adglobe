@@ -16,7 +16,7 @@ export default async function Home() {
   }
   const { data: latestAdverts } = await supabase
     .from('adverts')
-    .select('id,title,details,price,currency,country,city,status')
+    .select('id,title,details,price,currency,country,city,status,advert_media(id,kind,storage_path,alt_text,sort_order)')
     .eq('status', 'approved')
     .eq('is_sold', false)
     .order('created_at', { ascending: false })
@@ -56,7 +56,7 @@ export default async function Home() {
 
         <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
           <div className="mb-6"><p className="text-sm font-bold text-emerald-700">Latest</p><h2 className="mt-1 text-3xl font-black">Public adverts</h2></div>
-          {latestAdverts?.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{latestAdverts.map((advert) => <article key={advert.id} className="rounded-lg border border-zinc-200 bg-white p-5"><h3 className="text-xl font-black">{advert.title}</h3><p className="mt-2 line-clamp-3 text-zinc-700">{advert.details}</p><p className="mt-4 font-bold">{advert.price ? `${advert.price} ${advert.currency}` : 'Price on request'}</p><p className="mt-1 text-sm text-zinc-600">{advert.city ? `${advert.city}, ` : ''}{advert.country}</p><Link href={`/adverts/${advert.id}`} className="mt-5 inline-flex h-11 items-center rounded-md border border-emerald-700 px-4 font-bold text-emerald-800">View advert</Link></article>)}</div> : <div className="rounded-lg border border-dashed border-zinc-300 bg-white p-8 text-center"><p className="font-bold">No public adverts yet</p><p className="mt-2 text-zinc-600">Advertisers can publish adverts directly to this page.</p></div>}
+          {latestAdverts?.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{latestAdverts.map((advert) => <article key={advert.id} className="rounded-lg border border-zinc-200 bg-white p-5">{advert.advert_media?.[0]?.kind === 'photo' ? <img src={supabase.storage.from('advert-media').getPublicUrl(advert.advert_media[0].storage_path).data.publicUrl} alt={advert.advert_media[0].alt_text || advert.title} className="mb-4 h-44 w-full rounded-md object-cover" /> : advert.advert_media?.[0]?.kind === 'video' ? <video src={supabase.storage.from('advert-media').getPublicUrl(advert.advert_media[0].storage_path).data.publicUrl} controls className="mb-4 h-44 w-full rounded-md bg-black object-cover" /> : null}<h3 className="text-xl font-black">{advert.title}</h3><p className="mt-2 line-clamp-3 text-zinc-700">{advert.details}</p><p className="mt-4 font-bold">{advert.price ? `${advert.price} ${advert.currency}` : 'Price on request'}</p><p className="mt-1 text-sm text-zinc-600">{advert.city ? `${advert.city}, ` : ''}{advert.country}</p><Link href={`/adverts/${advert.id}`} className="mt-5 inline-flex h-11 items-center rounded-md border border-emerald-700 px-4 font-bold text-emerald-800">View advert</Link></article>)}</div> : <div className="rounded-lg border border-dashed border-zinc-300 bg-white p-8 text-center"><p className="font-bold">No public adverts yet</p><p className="mt-2 text-zinc-600">Advertisers can publish adverts directly to this page.</p></div>}
         </section>
 
         <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8">

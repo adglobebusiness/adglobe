@@ -10,7 +10,7 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ i
   const supabase = await createClient()
   const { data: advert } = await supabase
     .from('adverts')
-    .select('id,title,details,style,price,currency,country,city,map_location,phone,whatsapp,email,payment_number,join_url,status,expires_at')
+    .select('id,title,details,style,price,currency,country,city,map_location,phone,whatsapp,email,payment_number,join_url,status,expires_at,advert_media(id,kind,storage_path,alt_text,sort_order)')
     .eq('id', id)
     .eq('status', 'approved')
     .single()
@@ -23,7 +23,7 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ i
       <article className="mx-auto max-w-5xl px-5 py-8">
         <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
           <div>
-            {advert.style !== 'text' && <div className="flex min-h-72 items-center justify-center rounded-lg border border-zinc-200 bg-emerald-50 text-xl font-bold text-emerald-800">{advert.style === 'photos' ? 'Advert photos' : 'Advert video'}</div>}
+            {advert.advert_media?.length ? <div className="grid gap-3">{advert.advert_media.map((media: { id: string; kind: 'photo' | 'video'; storage_path: string; alt_text: string | null }) => media.kind === 'photo' ? <img key={media.id} src={supabase.storage.from('advert-media').getPublicUrl(media.storage_path).data.publicUrl} alt={media.alt_text || advert.title} className="max-h-[520px] w-full rounded-lg object-cover" /> : <video key={media.id} src={supabase.storage.from('advert-media').getPublicUrl(media.storage_path).data.publicUrl} controls className="max-h-[520px] w-full rounded-lg bg-black" />)}</div> : advert.style !== 'text' ? <div className="flex min-h-72 items-center justify-center rounded-lg border border-zinc-200 bg-emerald-50 text-xl font-bold text-emerald-800">{advert.style === 'photos' ? 'No photos uploaded' : 'No video uploaded'}</div> : null}
             <h1 className="mt-6 text-4xl font-black">{advert.title}</h1>
             <p className="mt-4 whitespace-pre-wrap text-lg leading-8 text-zinc-700">{advert.details}</p>
           </div>

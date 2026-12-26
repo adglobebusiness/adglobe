@@ -20,7 +20,7 @@ export default async function AdvertsPage({
 
   let query = supabase
     .from('adverts')
-    .select('id,title,details,price,currency,country,city,status,expires_at,category_id')
+    .select('id,title,details,price,currency,country,city,status,expires_at,category_id,advert_media(id,kind,storage_path,alt_text,sort_order)')
     .eq('status', 'approved')
     .eq('is_sold', false)
     .order('created_at', { ascending: false })
@@ -79,7 +79,7 @@ export default async function AdvertsPage({
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredAdverts?.map((advert) => (
               <article key={advert.id} className="rounded-lg border border-zinc-200 bg-white p-5">
-                <div className="mb-4 flex min-h-36 items-center justify-center rounded-md bg-emerald-50 text-emerald-800">Advert image or text preview</div>
+                {advert.advert_media?.[0]?.kind === 'photo' ? <img src={supabase.storage.from('advert-media').getPublicUrl(advert.advert_media[0].storage_path).data.publicUrl} alt={advert.advert_media[0].alt_text || advert.title} className="mb-4 h-36 w-full rounded-md object-cover" /> : advert.advert_media?.[0]?.kind === 'video' ? <video src={supabase.storage.from('advert-media').getPublicUrl(advert.advert_media[0].storage_path).data.publicUrl} controls className="mb-4 h-36 w-full rounded-md bg-black object-cover" /> : <div className="mb-4 flex min-h-36 items-center justify-center rounded-md bg-emerald-50 text-emerald-800">Text advert</div>}
                 <h2 className="text-xl font-black">{advert.title}</h2>
                 <p className="mt-2 line-clamp-3 text-zinc-700">{advert.details}</p>
                 <p className="mt-4 font-bold">{advert.price ? `${advert.price} ${advert.currency}` : 'Price on request'}</p>
