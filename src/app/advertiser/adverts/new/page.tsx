@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import AdvertCreateForm from '@/components/AdvertCreateForm'
 import { createClient } from '@/lib/supabase/server'
 
@@ -6,6 +7,15 @@ export const instant = false
 
 export default async function NewAdvertPage() {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/sign-in')
+
+  const { data: profile } = await supabase
+    .from('profiles').select('role').eq('id', user.id).maybeSingle()
+  if (profile?.role !== 'advertiser' && profile?.role !== 'admin' && user.user_metadata.role !== 'advertiser') {
+    redirect('/member')
+  }
+
   const { data: dbCategories } = await supabase
     .from('categories')
     .select('id,name')
