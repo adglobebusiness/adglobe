@@ -36,7 +36,7 @@ export default function SignUpPage() {
       email,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/sign-in`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/advertiser`,
         data: { full_name: fullName, country, city, role, language: 'en' },
       },
     })
