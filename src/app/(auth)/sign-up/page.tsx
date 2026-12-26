@@ -42,7 +42,11 @@ export default function SignUpPage() {
     })
 
     if (signUpError) {
-      setError(signUpError.message)
+      if (signUpError.message.toLowerCase().includes('rate limit')) {
+        setError('Email confirmation is temporarily rate-limited. Wait about 60 seconds, do not click Continue repeatedly, then try again. For local testing, you can manually confirm the account in Supabase Authentication → Users.')
+      } else {
+        setError(signUpError.message)
+      }
     } else if (!data.session) {
       setConfirmationEmail(email)
       setConfirmationMessage('Check your email and confirm the link before signing in.')
