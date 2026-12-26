@@ -9,13 +9,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Please sign in first.' }, { status: 401 })
   }
 
-  const { error: profileError } = await supabase
-    .from('profiles')
-    .update({ role: 'advertiser', updated_at: new Date().toISOString() })
-    .eq('id', user.id)
+  const { error: profileError } = await supabase.rpc('upgrade_member_to_advertiser')
 
   if (profileError) {
-    return NextResponse.json({ error: 'Your account could not be upgraded.' }, { status: 500 })
+    return NextResponse.json({
+      error: 'Your account could not be upgraded.',
+      detail: profileError.message,
+    }, { status: 500 })
   }
 
   const { error: metadataError } = await supabase.auth.updateUser({
