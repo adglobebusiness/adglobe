@@ -41,7 +41,13 @@ export default function SignInPage() {
     const { data: { user } } = await supabase.auth.getUser()
     let role = user?.user_metadata.role
     if (user) {
-      const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+      const { data: profile } = await supabase.from('profiles').select('role,suspended').eq('id', user.id).maybeSingle()
+      if (profile?.suspended) {
+        await supabase.auth.signOut()
+        setError('Your account is suspended. Contact an administrator.')
+        setLoading(false)
+        return
+      }
       if (profile?.role) role = profile.role
     }
     window.location.href = role === 'admin' ? '/admin' : role === 'advertiser' ? '/advertiser' : '/member'

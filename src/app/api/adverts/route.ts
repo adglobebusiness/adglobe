@@ -75,7 +75,8 @@ export async function POST(request: Request) {
       country: value.country,
       city: value.city || null,
       price: value.price,
-      status: 'pending',
+      status: 'approved',
+      approved_at: new Date().toISOString(),
     })
     .select('id')
     .single()

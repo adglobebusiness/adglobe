@@ -91,7 +91,7 @@ export default function AdvertCreateForm({ categories }: { categories: Category[
         <label className="grid gap-2 font-bold">Price (RWF, optional)<input value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" className="h-12 rounded-md border border-zinc-300 px-4" /></label>
 
         {error && <p className="rounded-md border border-red-300 bg-red-50 p-3 text-red-800" role="alert">{error}</p>}
-        <button disabled={loading} className="h-12 rounded-md bg-emerald-700 px-5 font-bold text-white disabled:opacity-60">{loading ? 'Submitting...' : 'Submit for approval'}</button>
+        <button disabled={loading} className="h-12 rounded-md bg-emerald-700 px-5 font-bold text-white disabled:opacity-60">{loading ? 'Publishing...' : 'Publish advert'}</button>
       </form>
 
       <aside className="lg:sticky lg:top-6 lg:self-start" aria-label="Live advert preview">
