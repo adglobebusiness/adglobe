@@ -20,9 +20,15 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: 'Sign in to submit an advert.' }, { status: 401 })
 
   const { data: profile } = await supabase
-    .from('profiles').select('role').eq('id', user.id).single()
-  if (!profile || !['advertiser', 'admin'].includes(profile.role)) {
-    return NextResponse.json({ error: 'Advertiser access is required.' }, { status: 403 })
+    .from('profiles').select('role').eq('id', user.id).maybeSingle()
+  const metadataRole = user.user_metadata.role
+  const effectiveRole = profile?.role || metadataRole
+
+  if (!['advertiser', 'admin'].includes(effectiveRole)) {
+    return NextResponse.json({
+      error: 'Advertiser access is required.',
+      detail: `Account role is ${effectiveRole || 'missing'}. Start advertising from /member or run the account upgrade migration.`,
+    }, { status: 403 })
   }
 
   const form = await request.formData()

@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Please sign in first.' }, { status: 401 })
   }
 
-  const { error: profileError } = await supabase.rpc('upgrade_member_to_advertiser')
+  const { data: upgradedRole, error: profileError } = await supabase.rpc('upgrade_member_to_advertiser')
 
   if (profileError) {
     return NextResponse.json({
@@ -27,5 +27,6 @@ export async function POST(request: Request) {
   }
 
   const origin = new URL(request.url).origin
-  return NextResponse.redirect(new URL('/advertiser', origin))
+  const destination = upgradedRole === 'advertiser' ? '/advertiser' : '/member'
+  return NextResponse.redirect(new URL(destination, origin))
 }
