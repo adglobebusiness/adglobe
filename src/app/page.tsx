@@ -22,13 +22,13 @@ export default function Home() {
           <div className="mx-auto max-w-7xl">
             <p className="mb-3 font-bold text-emerald-800">Worldwide advertising</p>
             <h1 className="max-w-3xl text-4xl font-black leading-tight sm:text-6xl">Discover adverts. Connect directly.</h1>
-            <form className="mt-8 grid max-w-5xl gap-3 rounded-lg border border-zinc-200 bg-white p-3 shadow-sm md:grid-cols-[1fr_180px_180px_120px]" role="search">
+            <form action="/adverts" method="get" className="mt-8 grid max-w-5xl gap-3 rounded-lg border border-zinc-200 bg-white p-3 shadow-sm md:grid-cols-[1fr_180px_180px_120px]" role="search">
               <label className="sr-only" htmlFor="search">Search adverts</label>
-              <input id="search" className="h-12 rounded-md border border-zinc-300 px-4 text-lg outline-none focus:ring-2 focus:ring-emerald-600" placeholder="Search products, services, businesses and more" />
+              <input id="search" name="search" className="h-12 rounded-md border border-zinc-300 px-4 text-lg outline-none focus:ring-2 focus:ring-emerald-600" placeholder="Search products, services, businesses and more" />
               <label className="sr-only" htmlFor="country">Country</label>
-              <select id="country" className="h-12 rounded-md border border-zinc-300 px-3"><option value="">Country</option><option>Rwanda</option><option>Uganda</option><option>Kenya</option></select>
+              <select id="country" name="country" className="h-12 rounded-md border border-zinc-300 px-3"><option value="">Country</option><option>Rwanda</option><option>Uganda</option><option>Kenya</option></select>
               <label className="sr-only" htmlFor="city">City</label>
-              <input id="city" className="h-12 rounded-md border border-zinc-300 px-3" placeholder="City" />
+              <input id="city" name="city" className="h-12 rounded-md border border-zinc-300 px-3" placeholder="City" />
               <button type="submit" className="h-12 rounded-md bg-emerald-700 px-5 font-bold text-white hover:bg-emerald-800">Search</button>
             </form>
           </div>

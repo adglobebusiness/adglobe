@@ -1,0 +1,44 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server'
+import ReportAdvertButton from '@/components/ReportAdvertButton'
+
+export default async function AdvertDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const supabase = await createClient()
+  const { data: advert } = await supabase
+    .from('adverts')
+    .select('id,title,details,style,price,currency,country,city,map_location,phone,whatsapp,email,payment_number,join_url,status,expires_at')
+    .eq('id', id)
+    .eq('status', 'approved')
+    .single()
+
+  if (!advert) notFound()
+
+  return (
+    <main className="min-h-screen bg-[#f7f8f5] text-zinc-950">
+      <header className="border-b border-zinc-200 bg-white"><div className="mx-auto flex h-20 max-w-5xl items-center justify-between px-5"><Link href="/" className="text-2xl font-black text-emerald-800">Amamaza</Link><Link href="/adverts" className="font-bold underline">Browse adverts</Link></div></header>
+      <article className="mx-auto max-w-5xl px-5 py-8">
+        <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+          <div>
+            {advert.style !== 'text' && <div className="flex min-h-72 items-center justify-center rounded-lg border border-zinc-200 bg-emerald-50 text-xl font-bold text-emerald-800">{advert.style === 'photos' ? 'Advert photos' : 'Advert video'}</div>}
+            <h1 className="mt-6 text-4xl font-black">{advert.title}</h1>
+            <p className="mt-4 whitespace-pre-wrap text-lg leading-8 text-zinc-700">{advert.details}</p>
+          </div>
+          <aside className="h-fit rounded-lg border border-zinc-200 bg-white p-5">
+            <p className="text-2xl font-black">{advert.price ? `${advert.price} ${advert.currency}` : 'Price on request'}</p>
+            <p className="mt-2 text-zinc-600">{advert.city ? `${advert.city}, ` : ''}{advert.country}</p>
+            {advert.expires_at && <p className="mt-4 text-sm font-bold">Expires {new Date(advert.expires_at).toLocaleDateString()}</p>}
+            <div className="mt-5 grid gap-3">
+              {advert.phone && <a href={`tel:${advert.phone}`} className="flex h-12 items-center justify-center rounded-md bg-emerald-700 font-bold text-white">Call advertiser</a>}
+              {advert.whatsapp && <a href={`https://wa.me/${advert.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="flex h-12 items-center justify-center rounded-md border border-emerald-700 font-bold text-emerald-800">WhatsApp</a>}
+              {advert.email && <a href={`mailto:${advert.email}`} className="flex h-12 items-center justify-center rounded-md border border-zinc-300 font-bold">Email</a>}
+              {advert.join_url && <a href={advert.join_url} target="_blank" rel="noreferrer" className="flex h-12 items-center justify-center rounded-md border border-zinc-300 font-bold">Join</a>}
+              <ReportAdvertButton advertId={advert.id} />
+            </div>
+          </aside>
+        </div>
+      </article>
+    </main>
+  )
+}
