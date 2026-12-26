@@ -10,6 +10,8 @@ export default function SignUpPage() {
   const [role, setRole] = useState<'member' | 'advertiser'>('member')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [confirmationEmail, setConfirmationEmail] = useState('')
+  const [confirmationMessage, setConfirmationMessage] = useState('')
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -30,16 +32,23 @@ export default function SignUpPage() {
     }
 
     const supabase = createClient()
-    const { error: signUpError } = await supabase.auth.signUp({
+    const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
       options: {
+        emailRedirectTo: `${window.location.origin}/sign-in`,
         data: { full_name: fullName, country, city, role, language: 'en' },
       },
     })
 
-    if (signUpError) setError(signUpError.message)
-    else window.location.href = role === 'advertiser' ? '/advertiser' : '/member'
+    if (signUpError) {
+      setError(signUpError.message)
+    } else if (!data.session) {
+      setConfirmationEmail(email)
+      setConfirmationMessage('Check your email and confirm the link before signing in.')
+    } else {
+      window.location.href = role === 'advertiser' ? '/advertiser' : '/member'
+    }
     setLoading(false)
   }
 
@@ -73,6 +82,21 @@ export default function SignUpPage() {
             </div>
             {error && <p className="rounded-md border border-red-300 bg-red-50 p-3 text-red-800" role="alert">{error}</p>}
             <button disabled={loading} className="h-12 rounded-md bg-emerald-700 px-5 font-bold text-white hover:bg-emerald-800 disabled:opacity-60">{loading ? 'Creating account...' : 'Continue'}</button>
+            {confirmationMessage && (
+              <div className="rounded-md border border-amber-300 bg-amber-50 p-4" role="status">
+                <p className="font-bold">Confirm your email</p>
+                <p className="mt-1 text-sm">{confirmationMessage}</p>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const supabase = createClient()
+                    const { error: resendError } = await supabase.auth.resend({ type: 'signup', email: confirmationEmail })
+                    setConfirmationMessage(resendError ? resendError.message : 'A new confirmation email was sent.')
+                  }}
+                  className="mt-3 font-bold text-emerald-800 underline"
+                >Resend confirmation email</button>
+              </div>
+            )}
           </form>
           <p className="mt-5 text-center">Already have an account? <Link href="/sign-in" className="font-bold text-emerald-800 underline">Sign in</Link></p>
         </div>

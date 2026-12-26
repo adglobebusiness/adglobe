@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 
 type Category = { id: number; name: string }
 
 export default function AdvertCreateForm({ categories }: { categories: Category[] }) {
+  const router = useRouter()
   const [title, setTitle] = useState('Your advert title')
   const [details, setDetails] = useState('Describe what you are advertising.')
   const [price, setPrice] = useState('')
@@ -42,7 +44,7 @@ export default function AdvertCreateForm({ categories }: { categories: Category[
 
     const result = await response.json()
     if (!response.ok) setError(result.error || 'The advert could not be submitted.')
-    else window.location.href = '/advertiser'
+    else router.push('/advertiser')
     setLoading(false)
   }
 
