@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import ReportAdvertButton from '@/components/ReportAdvertButton'
 import StartChatButton from '@/components/StartChatButton'
+import ReportPaymentButton from '@/components/ReportPaymentButton'
 
 export const instant = false
 
@@ -39,6 +40,7 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ i
               {advert.email && <a href={`mailto:${advert.email}`} className="flex h-12 items-center justify-center rounded-md border border-zinc-300 font-bold">Email</a>}
               {advert.join_url && <a href={advert.join_url} target="_blank" rel="noreferrer" className="flex h-12 items-center justify-center rounded-md border border-zinc-300 font-bold">Join</a>}
               {advert.advertiser_id !== user?.id && <StartChatButton advertId={advert.id} />}
+              {advert.advertiser_id !== user?.id && advert.payment_number && <ReportPaymentButton advertId={advert.id} paymentNumber={advert.payment_number} />}
               <ReportAdvertButton advertId={advert.id} />
             </div>
           </aside>
