@@ -3,11 +3,14 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 
 const editSchema = z.object({
-  title: z.string().trim().min(3).max(120),
-  details: z.string().trim().min(10).max(3000),
-  country: z.string().trim().min(2).max(80),
-  city: z.string().trim().max(80),
-  price: z.number().finite().nonnegative().nullable(),
+  title: z.string().trim().min(3).max(120).optional(),
+  details: z.string().trim().min(10).max(3000).optional(),
+  country: z.string().trim().min(2).max(80).optional(),
+  city: z.string().trim().max(80).optional(),
+  price: z.number().finite().nonnegative().nullable().optional(),
+  is_sold: z.boolean().optional(),
+}).refine((value) => Object.keys(value).length > 0, {
+  message: 'No advert changes were provided.',
 })
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -21,7 +24,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const { id } = await params
   const { error } = await supabase
     .from('adverts')
-    .update({ ...parsed.data, city: parsed.data.city || null })
+    .update({ ...parsed.data, ...(parsed.data.city !== undefined ? { city: parsed.data.city || null } : {}) })
     .eq('id', id)
     .eq('advertiser_id', user.id)
 

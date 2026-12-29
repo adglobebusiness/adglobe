@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import AdvertCreateForm from '@/components/AdvertCreateForm'
+import AdvertWizard from '@/components/AdvertWizard'
 import { createClient } from '@/lib/supabase/server'
 import { connection } from 'next/server'
 
@@ -56,7 +56,7 @@ export default async function NewAdvertPage() {
           </div>
           <span className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-900">Publishes immediately</span>
         </div>
-        <AdvertCreateForm categories={categories || []} />
+        <AdvertWizard categories={categories || []} />
       </div>
     </main>
   )

@@ -12,6 +12,13 @@ const multipartSchema = z.object({
   country: z.string().trim().min(2).max(80),
   city: z.string().trim().max(80),
   price: z.coerce.number().finite().nonnegative().nullable(),
+  mapLocation: z.string().trim().max(500),
+  phone: z.string().trim().max(40),
+  whatsapp: z.string().trim().max(40),
+  email: z.string().trim().email().or(z.literal('')).optional(),
+  paymentNumber: z.string().trim().max(80),
+  joinUrl: z.string().trim().max(500),
+  chatEnabled: z.enum(['true', 'false']).optional(),
 })
 
 export async function POST(request: Request) {
@@ -44,6 +51,13 @@ export async function POST(request: Request) {
     country: form.get('country'),
     city: String(form.get('city') || ''),
     price: rawPrice || null,
+    mapLocation: String(form.get('mapLocation') || ''),
+    phone: String(form.get('phone') || ''),
+    whatsapp: String(form.get('whatsapp') || ''),
+    email: String(form.get('email') || ''),
+    paymentNumber: String(form.get('paymentNumber') || ''),
+    joinUrl: String(form.get('joinUrl') || ''),
+    chatEnabled: String(form.get('chatEnabled') || 'true'),
   })
 
   if (!parsed.success) {
@@ -75,6 +89,12 @@ export async function POST(request: Request) {
       country: value.country,
       city: value.city || null,
       price: value.price,
+      map_location: value.mapLocation || null,
+      phone: value.phone || null,
+      whatsapp: value.whatsapp || null,
+      email: value.email || null,
+      payment_number: value.paymentNumber || null,
+      join_url: value.joinUrl || null,
       status: 'approved',
       approved_at: new Date().toISOString(),
     })
