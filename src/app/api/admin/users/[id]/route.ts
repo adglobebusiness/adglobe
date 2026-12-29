@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
-import { createClient } from '@/lib/supabase/server'
+import { requireAdminApi } from '@/lib/admin/requireAdmin'
 
 const updateSchema = z.object({
   role: z.enum(['member', 'advertiser', 'admin']).optional(),
@@ -10,18 +10,20 @@ const updateSchema = z.object({
 })
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Please sign in.' }, { status: 401 })
-
-  const { data: actor } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
-  if (actor?.role !== 'admin') return NextResponse.json({ error: 'Admin access is required.' }, { status: 403 })
+  const { supabase, user, response } = await requireAdminApi()
+  if (response) return response
 
   const parsed = updateSchema.safeParse(await request.json())
   if (!parsed.success) return NextResponse.json({ error: 'Invalid user update.' }, { status: 400 })
 
   const { id } = await params
   const value = parsed.data
+
+  if (id === user?.id) {
+    if (value.delete) return NextResponse.json({ error: 'You cannot delete your own admin account.' }, { status: 400 })
+    if (value.role && value.role !== 'admin') return NextResponse.json({ error: 'You cannot remove your own admin role.' }, { status: 400 })
+    if (value.suspended === true) return NextResponse.json({ error: 'You cannot suspend your own admin account.' }, { status: 400 })
+  }
   if (value.delete) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
