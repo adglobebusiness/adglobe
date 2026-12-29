@@ -2,15 +2,17 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import ReportAdvertButton from '@/components/ReportAdvertButton'
+import StartChatButton from '@/components/StartChatButton'
 
 export const instant = false
 
 export default async function AdvertDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
   const { data: advert } = await supabase
     .from('adverts')
-    .select('id,title,details,style,price,currency,country,city,map_location,phone,whatsapp,email,payment_number,join_url,status,expires_at,advert_media(id,kind,storage_path,alt_text,sort_order)')
+    .select('id,advertiser_id,title,details,style,price,currency,country,city,map_location,phone,whatsapp,email,payment_number,join_url,status,expires_at,advert_media(id,kind,storage_path,alt_text,sort_order)')
     .eq('id', id)
     .eq('status', 'approved')
     .single()
@@ -36,6 +38,7 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ i
               {advert.whatsapp && <a href={`https://wa.me/${advert.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="flex h-12 items-center justify-center rounded-md border border-emerald-700 font-bold text-emerald-800">WhatsApp</a>}
               {advert.email && <a href={`mailto:${advert.email}`} className="flex h-12 items-center justify-center rounded-md border border-zinc-300 font-bold">Email</a>}
               {advert.join_url && <a href={advert.join_url} target="_blank" rel="noreferrer" className="flex h-12 items-center justify-center rounded-md border border-zinc-300 font-bold">Join</a>}
+              {advert.advertiser_id !== user?.id && <StartChatButton advertId={advert.id} />}
               <ReportAdvertButton advertId={advert.id} />
             </div>
           </aside>
