@@ -15,7 +15,7 @@ export default async function AdvertiserDashboard() {
   if (!user) redirect('/sign-in')
 
   const { data: profile } = await supabase
-    .from('profiles').select('full_name,country,city,role').eq('id', user.id).maybeSingle()
+    .from('profiles').select('full_name,business_name,country,city,role').eq('id', user.id).maybeSingle()
   if (profile?.role !== 'advertiser' && profile?.role !== 'admin' && user.user_metadata.role !== 'advertiser') {
     redirect('/member')
   }
@@ -33,7 +33,7 @@ export default async function AdvertiserDashboard() {
   ]
 
   return (
-    <AdvertiserShell profileName={profile?.full_name || user.email?.split('@')[0] || 'Advertiser'}>
+    <AdvertiserShell profileName={profile?.business_name || profile?.full_name || user.email?.split('@')[0] || 'Advertiser'}>
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-7 sm:py-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
