@@ -13,12 +13,31 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ i
   const { data: { user } } = await supabase.auth.getUser()
   const { data: advert } = await supabase
     .from('adverts')
-    .select('id,advertiser_id,title,details,style,price,currency,country,city,map_location,phone,whatsapp,email,payment_number,join_url,status,expires_at,advert_media(id,kind,storage_path,alt_text,sort_order)')
+    .select('id,advertiser_id,category_id,title,details,style,price,currency,country,city,map_location,phone,whatsapp,email,payment_number,join_url,status,expires_at,advert_media(id,kind,storage_path,alt_text,sort_order)')
     .eq('id', id)
     .eq('status', 'approved')
     .single()
 
   if (!advert) notFound()
+
+  if (user && advert.category_id) {
+    const { data: viewerProfile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+    if (viewerProfile?.role === 'member') {
+      const { data: previousView } = await supabase
+        .from('member_category_views')
+        .select('view_count')
+        .eq('member_id', user.id)
+        .eq('category_id', advert.category_id)
+        .maybeSingle()
+
+      await supabase.from('member_category_views').upsert({
+        member_id: user.id,
+        category_id: advert.category_id,
+        last_viewed_at: new Date().toISOString(),
+        view_count: (previousView?.view_count || 0) + 1,
+      }, { onConflict: 'member_id,category_id' })
+    }
+  }
 
   return (
     <main className="min-h-screen bg-[#f7f8f5] text-zinc-950">
