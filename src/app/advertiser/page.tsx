@@ -23,6 +23,15 @@ export default async function AdvertiserDashboard() {
   const { data: adverts } = await supabase
     .from('adverts').select('id,title,status,is_sold,views,created_at,advert_media(id,kind,storage_path,sort_order)').eq('advertiser_id', user.id).order('created_at', { ascending: false }).limit(6)
 
+  const { data: subscriptions } = await supabase
+    .from('advertiser_subscriptions')
+    .select('status,expires_at')
+    .eq('advertiser_id', user.id)
+    .order('created_at', { ascending: false })
+  const currentSubscription = subscriptions?.find((item) => item.status === 'active' && item.expires_at && new Date(item.expires_at) > new Date())
+  const pendingSubscription = subscriptions?.find((item) => item.status === 'pending')
+  const expiredSubscription = subscriptions?.find((item) => item.status === 'expired' || (item.status === 'active' && item.expires_at && new Date(item.expires_at) <= new Date()))
+
   const activeAdverts = adverts?.filter((advert) => advert.status === 'approved' && !advert.is_sold).length || 0
   const totalViews = adverts?.reduce((total, advert) => total + (advert.views || 0), 0) || 0
   const salesCount = adverts?.filter((advert) => advert.is_sold).length || 0
@@ -77,7 +86,7 @@ export default async function AdvertiserDashboard() {
           </section>
 
           <aside className="grid gap-4">
-            <section className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm"><h2 className="text-lg font-black">Subscription</h2><div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-4"><p className="font-bold text-amber-950">Not subscribed</p><p className="mt-1 text-sm text-amber-900">Advertising costs 1,000 RWF per month.</p></div><Link href="/advertiser/subscription" className="mt-4 flex min-h-12 items-center justify-center rounded-md border border-emerald-700 font-bold text-emerald-800">View subscription</Link></section>
+            <section className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm"><h2 className="text-lg font-black">Subscription</h2><div className={`mt-4 rounded-md border p-4 ${currentSubscription ? 'border-emerald-200 bg-emerald-50' : pendingSubscription ? 'border-amber-200 bg-amber-50' : 'border-zinc-300 bg-zinc-50'}`}><p className="font-bold">{currentSubscription ? 'Active' : pendingSubscription ? 'Payment pending verification' : expiredSubscription ? 'Expired' : 'Not subscribed'}</p><p className="mt-1 text-sm">{currentSubscription?.expires_at ? `Expires ${new Date(currentSubscription.expires_at).toLocaleDateString()}` : pendingSubscription ? 'Your submitted payment is being checked.' : 'Advertising requires a verified monthly subscription.'}</p></div><Link href="/advertiser/subscription" className="mt-4 flex min-h-12 items-center justify-center rounded-md border border-emerald-700 font-bold text-emerald-800">View subscription</Link></section>
             <section className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm"><h2 className="text-lg font-black">Quick actions</h2><div className="mt-4 grid gap-2"><Link href="/advertiser/adverts/new" className="min-h-12 rounded-md border border-zinc-300 px-4 py-3 font-bold">Create a new advert</Link><Link href="/advertiser/messages" className="min-h-12 rounded-md border border-zinc-300 px-4 py-3 font-bold">Open messages</Link></div></section>
           </aside>
         </div>

@@ -26,12 +26,14 @@ export default async function SubscriptionPage() {
     .select('monthly_subscription_price,currency')
     .eq('id', true)
     .maybeSingle()
+  const monthlyPrice = Number(settings?.monthly_subscription_price || 1000)
+  const currency = settings?.currency || 'RWF'
 
   return (
     <AdvertiserShell profileName={profile?.full_name || user.email?.split('@')[0] || 'Advertiser'}>
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-7 sm:py-8">
-        <div><p className="text-sm font-bold text-emerald-700">Advertising plan</p><h1 className="mt-1 text-3xl font-black">Subscription</h1><p className="mt-2 text-base text-zinc-600">1,000 RWF per month for advertising on Amamaza.</p></div>
-        {error ? <p className="mt-5 rounded-md border border-red-300 bg-red-50 p-4 font-bold text-red-800" role="alert">Subscription could not be loaded.</p> : <div className="mt-6"><SubscriptionManager subscriptions={subscriptions || []} monthlyPrice={Number(settings?.monthly_subscription_price || 1000)} currency={settings?.currency || 'RWF'} /></div>}
+        <div><p className="text-sm font-bold text-emerald-700">Advertising plan</p><h1 className="mt-1 text-3xl font-black">Subscription</h1><p className="mt-2 text-base text-zinc-600">{monthlyPrice.toLocaleString()} {currency} per month for advertising on Amamaza.</p></div>
+        {error ? <p className="mt-5 rounded-md border border-red-300 bg-red-50 p-4 font-bold text-red-800" role="alert">Subscription could not be loaded.</p> : <div className="mt-6"><SubscriptionManager subscriptions={subscriptions || []} monthlyPrice={monthlyPrice} currency={currency} /></div>}
       </div>
     </AdvertiserShell>
   )

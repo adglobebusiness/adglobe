@@ -38,6 +38,21 @@ export async function POST(request: Request) {
     }, { status: 403 })
   }
 
+  if (effectiveRole !== 'admin') {
+    const { data: activeSubscription, error: subscriptionError } = await supabase
+      .from('advertiser_subscriptions')
+      .select('id')
+      .eq('advertiser_id', user.id)
+      .eq('status', 'active')
+      .gt('expires_at', new Date().toISOString())
+      .limit(1)
+      .maybeSingle()
+
+    if (subscriptionError || !activeSubscription) {
+      return NextResponse.json({ error: 'An active, admin-verified subscription is required to publish adverts.' }, { status: 403 })
+    }
+  }
+
   const form = await request.formData()
   const rawPrice = String(form.get('price') || '').trim()
   const rawCategoryId = String(form.get('categoryId') || '').trim()

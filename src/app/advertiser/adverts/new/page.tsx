@@ -18,6 +18,18 @@ export default async function NewAdvertPage() {
     redirect('/member')
   }
 
+  if (profile?.role !== 'admin') {
+    const { data: activeSubscription } = await supabase
+      .from('advertiser_subscriptions')
+      .select('id')
+      .eq('advertiser_id', user.id)
+      .eq('status', 'active')
+      .gt('expires_at', new Date().toISOString())
+      .limit(1)
+      .maybeSingle()
+    if (!activeSubscription) redirect('/advertiser/subscription')
+  }
+
   const { data: dbCategories } = await supabase
     .from('categories')
     .select('id,name')

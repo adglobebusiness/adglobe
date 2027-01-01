@@ -13,7 +13,7 @@ export default async function AdminDashboard() {
   const [usersResult, advertsResult, subscriptionsResult, reportsResult] = await Promise.all([
     supabase.from('profiles').select('id,role,suspended'),
     supabase.from('adverts').select('id,status,is_sold'),
-    supabase.from('advertiser_subscriptions').select('id,status,amount,currency'),
+    supabase.from('advertiser_subscriptions').select('id,status,amount,currency,expires_at'),
     supabase.from('advert_reports').select('id,resolved'),
   ])
 
@@ -26,8 +26,8 @@ export default async function AdminDashboard() {
   const sellers = users.filter((item) => item.role === 'advertiser').length
   const activeAdverts = adverts.filter((item) => item.status === 'approved' && !item.is_sold).length
   const pendingAdverts = adverts.filter((item) => item.status === 'pending').length
-  const activeSubscriptions = subscriptions.filter((item) => item.status === 'active').length
-  const monthlyIncome = subscriptions.filter((item) => item.status === 'active').reduce((total, item) => total + Number(item.amount || 0), 0)
+  const activeSubscriptions = subscriptions.filter((item) => item.status === 'active' && item.expires_at && new Date(item.expires_at) > new Date()).length
+  const monthlyIncome = subscriptions.filter((item) => item.status === 'active' && item.expires_at && new Date(item.expires_at) > new Date()).reduce((total, item) => total + Number(item.amount || 0), 0)
   const openReports = reports.filter((item) => !item.resolved).length
 
   const stats = [

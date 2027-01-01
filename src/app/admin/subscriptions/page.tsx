@@ -22,7 +22,7 @@ export default async function AdminSubscriptionsPage() {
   const normalized = (subscriptions || []).map((item) => ({
     ...item,
     amount: Number(item.amount),
-    status: item.status as 'inactive' | 'pending' | 'active' | 'expired' | 'rejected',
+    status: (item.status === 'active' && item.expires_at && new Date(item.expires_at) <= new Date() ? 'expired' : item.status) as 'inactive' | 'pending' | 'active' | 'expired' | 'rejected',
     advertiser_name: names.get(item.advertiser_id) || 'Advertiser',
   }))
 

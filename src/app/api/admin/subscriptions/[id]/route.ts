@@ -33,23 +33,32 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const now = new Date()
-  const currentExpiry = subscription.expires_at ? new Date(subscription.expires_at) : null
+  const { data: currentSubscription } = await supabase
+    .from('advertiser_subscriptions')
+    .select('expires_at')
+    .eq('advertiser_id', subscription.advertiser_id)
+    .eq('status', 'active')
+    .gt('expires_at', now.toISOString())
+    .order('expires_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  const currentExpiry = currentSubscription?.expires_at ? new Date(currentSubscription.expires_at) : null
   const startsAt = currentExpiry && currentExpiry > now ? currentExpiry : now
   const expiresAt = new Date(startsAt)
   expiresAt.setMonth(expiresAt.getMonth() + 1)
   const confirmedAt = now.toISOString()
-
-  const { error: subscriptionError } = await supabase.from('advertiser_subscriptions')
-    .update({ status: 'active', starts_at: startsAt.toISOString(), expires_at: expiresAt.toISOString(), confirmed_at: confirmedAt })
-    .eq('id', id)
-
-  if (subscriptionError) return NextResponse.json({ error: 'Subscription could not be activated.' }, { status: 500 })
 
   const { error: advertsError } = await supabase.from('adverts')
     .update({ expires_at: expiresAt.toISOString() })
     .eq('advertiser_id', subscription.advertiser_id)
     .eq('is_sold', false)
 
-  if (advertsError) return NextResponse.json({ error: 'Subscription activated, but advert expiry dates could not be refreshed.' }, { status: 500 })
+  if (advertsError) return NextResponse.json({ error: 'Advert expiry dates could not be refreshed; subscription remains pending.' }, { status: 500 })
+
+  const { error: subscriptionError } = await supabase.from('advertiser_subscriptions')
+    .update({ status: 'active', starts_at: startsAt.toISOString(), expires_at: expiresAt.toISOString(), confirmed_at: confirmedAt })
+    .eq('id', id)
+
+  if (subscriptionError) return NextResponse.json({ error: 'Advert dates were refreshed, but the subscription could not be activated.' }, { status: 500 })
   return NextResponse.json({ success: true, expiresAt: expiresAt.toISOString() })
 }
