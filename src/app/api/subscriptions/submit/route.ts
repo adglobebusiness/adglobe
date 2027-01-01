@@ -32,11 +32,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'A subscription payment is already waiting for confirmation.' }, { status: 409 })
   }
 
+  const { data: settings } = await supabase
+    .from('platform_settings')
+    .select('monthly_subscription_price,currency')
+    .eq('id', true)
+    .maybeSingle()
+
   const { error } = await supabase.from('advertiser_subscriptions').insert({
     advertiser_id: user.id,
     status: 'pending',
-    amount: 1000,
-    currency: 'RWF',
+    amount: settings?.monthly_subscription_price || 1000,
+    currency: settings?.currency || 'RWF',
     payment_number: parsed.data.paymentNumber,
     reference: parsed.data.reference,
     submitted_at: new Date().toISOString(),
