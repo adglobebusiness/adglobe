@@ -26,8 +26,8 @@ export default async function SubscriptionPage() {
     .select('monthly_subscription_price,currency')
     .eq('id', true)
     .maybeSingle()
-  const monthlyPrice = Number(settings?.monthly_subscription_price || 1000)
-  const currency = settings?.currency || 'RWF'
+  const monthlyPrice = Number(settings?.monthly_subscription_price ?? 1000)
+  const currency = settings?.currency ?? 'RWF'
 
   return (
     <AdvertiserShell profileName={profile?.full_name || user.email?.split('@')[0] || 'Advertiser'}>

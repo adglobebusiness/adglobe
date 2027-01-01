@@ -6,6 +6,16 @@ const reviewSchema = z.object({
   action: z.enum(['confirm', 'reject']),
 })
 
+function addCalendarMonth(date: Date) {
+  const year = date.getUTCFullYear()
+  const month = date.getUTCMonth()
+  const day = date.getUTCDate()
+  const targetMonthStart = new Date(Date.UTC(year, month + 1, 1, date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds(), date.getUTCMilliseconds()))
+  const lastDay = new Date(Date.UTC(year, month + 2, 0)).getUTCDate()
+  targetMonthStart.setUTCDate(Math.min(day, lastDay))
+  return targetMonthStart
+}
+
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { supabase, response } = await requireAdminApi()
   if (response) return response
@@ -44,8 +54,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .maybeSingle()
   const currentExpiry = currentSubscription?.expires_at ? new Date(currentSubscription.expires_at) : null
   const startsAt = currentExpiry && currentExpiry > now ? currentExpiry : now
-  const expiresAt = new Date(startsAt)
-  expiresAt.setMonth(expiresAt.getMonth() + 1)
+  const expiresAt = addCalendarMonth(startsAt)
   const confirmedAt = now.toISOString()
 
   const { error: advertsError } = await supabase.from('adverts')

@@ -41,8 +41,8 @@ export async function POST(request: Request) {
   const { error } = await supabase.from('advertiser_subscriptions').insert({
     advertiser_id: user.id,
     status: 'pending',
-    amount: settings?.monthly_subscription_price || 1000,
-    currency: settings?.currency || 'RWF',
+    amount: settings?.monthly_subscription_price ?? 1000,
+    currency: settings?.currency ?? 'RWF',
     payment_number: parsed.data.paymentNumber,
     reference: parsed.data.reference,
     submitted_at: new Date().toISOString(),

@@ -18,7 +18,7 @@ type Subscription = {
   created_at: string
 }
 
-export default function AdminSubscriptionsManager({ subscriptions }: { subscriptions: Subscription[] }) {
+export default function AdminSubscriptionsManager({ subscriptions, monthlyPrice = 1000, currency = 'RWF' }: { subscriptions: Subscription[]; monthlyPrice?: number; currency?: string }) {
   const [items, setItems] = useState(subscriptions)
   const [filter, setFilter] = useState('pending')
   const [message, setMessage] = useState('')
@@ -46,7 +46,7 @@ export default function AdminSubscriptionsManager({ subscriptions }: { subscript
     <>
       {message && <p className="mb-4 rounded-md border border-red-300 bg-red-50 p-3 font-bold text-red-800" role="alert">{message}</p>}
       <div className="grid gap-3 rounded-lg border border-zinc-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_220px]">
-        <p className="flex items-center gap-2 text-base font-bold text-zinc-700"><WalletCards size={19} />Monthly plan: 1,000 RWF</p>
+        <p className="flex items-center gap-2 text-base font-bold text-zinc-700"><WalletCards size={19} />Monthly plan: {monthlyPrice.toLocaleString()} {currency}</p>
         <label><span className="sr-only">Filter subscriptions</span><select value={filter} onChange={(event) => setFilter(event.target.value)} className="h-12 w-full rounded-md border border-zinc-300 px-3"><option value="pending">Pending verification</option><option value="active">Active</option><option value="expired">Expired</option><option value="rejected">Rejected</option><option value="all">All</option></select></label>
       </div>
 
