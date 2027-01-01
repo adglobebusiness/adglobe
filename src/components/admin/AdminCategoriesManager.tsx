@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Check, Eye, EyeOff, FolderTree, Plus, Save, Search, X } from 'lucide-react'
+import { Check, Eye, EyeOff, FolderTree, Plus, Search, X } from 'lucide-react'
 
 type Category = { id: number; name: string; name_rw: string | null; name_fr: string | null; approved: boolean }
 type CategoryRequest = { id: string; name: string; country: string | null; status: string; created_at: string }
