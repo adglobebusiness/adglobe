@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import ReportAdvertButton from '@/components/ReportAdvertButton'
 import StartChatButton from '@/components/StartChatButton'
 import ReportPaymentButton from '@/components/ReportPaymentButton'
+import SaveAdvertButton from '@/components/SaveAdvertButton'
 
 export const instant = false
 
@@ -11,6 +12,7 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ i
   const { id } = await params
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+  const { data: viewerProfile } = user ? await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle() : { data: null }
   const { data: advert } = await supabase
     .from('adverts')
     .select('id,advertiser_id,category_id,title,details,style,price,currency,country,city,map_location,phone,whatsapp,email,payment_number,join_url,status,expires_at,advert_media(id,kind,storage_path,alt_text,sort_order)')
@@ -21,7 +23,6 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ i
   if (!advert) notFound()
 
   if (user && advert.category_id) {
-    const { data: viewerProfile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
     if (viewerProfile?.role === 'member') {
       const { data: previousView } = await supabase
         .from('member_category_views')
@@ -38,6 +39,10 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ i
       }, { onConflict: 'member_id,category_id' })
     }
   }
+
+  const { data: savedAdvert } = user && viewerProfile?.role === 'member'
+    ? await supabase.from('member_saved_adverts').select('advert_id').eq('member_id', user.id).eq('advert_id', advert.id).maybeSingle()
+    : { data: null }
 
   return (
     <main className="min-h-screen bg-[#f7f8f5] text-zinc-950">
@@ -59,6 +64,7 @@ export default async function AdvertDetailPage({ params }: { params: Promise<{ i
               {advert.email && <a href={`mailto:${advert.email}`} className="flex h-12 items-center justify-center rounded-md border border-zinc-300 font-bold">Email</a>}
               {advert.join_url && <a href={advert.join_url} target="_blank" rel="noreferrer" className="flex h-12 items-center justify-center rounded-md border border-zinc-300 font-bold">Join</a>}
               {advert.advertiser_id !== user?.id && <StartChatButton advertId={advert.id} />}
+              {advert.advertiser_id !== user?.id && (viewerProfile?.role === 'member' || !user) && <SaveAdvertButton advertId={advert.id} initialSaved={Boolean(savedAdvert)} />}
               {advert.advertiser_id !== user?.id && advert.payment_number && <ReportPaymentButton advertId={advert.id} paymentNumber={advert.payment_number} />}
               <ReportAdvertButton advertId={advert.id} />
             </div>

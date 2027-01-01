@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
+import SaveAdvertButton from '@/components/SaveAdvertButton'
 
 export const instant = false
 
@@ -19,6 +20,12 @@ export default async function AdvertsPage({
 }) {
   const params = await searchParams
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const { data: profile } = user ? await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle() : { data: null }
+  const { data: savedRows } = user && profile?.role === 'member'
+    ? await supabase.from('member_saved_adverts').select('advert_id').eq('member_id', user.id)
+    : { data: [] }
+  const savedIds = new Set((savedRows || []).map((item) => item.advert_id))
   const { data: categories } = await supabase
     .from('categories')
     .select('id,slug,name')
@@ -93,8 +100,9 @@ export default async function AdvertsPage({
                 <p className="mt-2 line-clamp-3 text-zinc-700">{advert.details}</p>
                 <p className="mt-4 font-bold">{advert.price ? `${advert.price} ${advert.currency}` : 'Price on request'}</p>
                 <p className="mt-1 text-sm text-zinc-600">{advert.city ? `${advert.city}, ` : ''}{advert.country}</p>
-                <div className="mt-5 flex gap-2">
-                  <Link href={`/adverts/${advert.id}`} className="h-11 rounded-md border border-emerald-700 px-4 py-2.5 font-bold text-emerald-800">View advert</Link>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <Link href={`/adverts/${advert.id}`} className="flex min-h-11 items-center rounded-md border border-emerald-700 px-4 font-bold text-emerald-800">View advert</Link>
+                  {profile?.role === 'member' && <SaveAdvertButton advertId={advert.id} initialSaved={savedIds.has(advert.id)} />}
                 </div>
               </article>
             ))}
