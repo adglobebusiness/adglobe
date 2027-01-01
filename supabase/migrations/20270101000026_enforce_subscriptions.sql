@@ -1,6 +1,8 @@
 -- Advertisers may submit payment claims, but only admins can change subscription status.
 drop policy if exists "Advertisers update own pending subscriptions" on public.advertiser_subscriptions;
 drop policy if exists "Advertisers submit own subscriptions" on public.advertiser_subscriptions;
+drop policy if exists "Advertisers submit only pending subscriptions" on public.advertiser_subscriptions;
+drop policy if exists "Admins manage subscriptions" on public.advertiser_subscriptions;
 
 create policy "Advertisers submit only pending subscriptions"
   on public.advertiser_subscriptions for insert to authenticated
@@ -41,6 +43,7 @@ grant execute on function public.advertiser_has_active_subscription(uuid) to ano
 drop policy if exists "Approved adverts are public" on public.adverts;
 drop policy if exists "Approved adverts are public for all" on public.adverts;
 drop policy if exists "Approved visible adverts are public" on public.adverts;
+drop policy if exists "Approved adverts require active subscription" on public.adverts;
 
 create policy "Approved adverts require active subscription"
   on public.adverts for select
