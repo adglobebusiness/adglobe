@@ -8,6 +8,8 @@ type SearchParams = {
   category?: string
   country?: string
   city?: string
+  minPrice?: string
+  maxPrice?: string
 }
 
 export default async function AdvertsPage({
@@ -17,6 +19,15 @@ export default async function AdvertsPage({
 }) {
   const params = await searchParams
   const supabase = await createClient()
+  const { data: categories } = await supabase
+    .from('categories')
+    .select('id,slug,name')
+    .eq('approved', true)
+    .order('name')
+
+  const selectedCategory = categories?.find((category) =>
+    category.name === params.category || category.slug === params.category
+  )
 
   let query = supabase
     .from('adverts')
@@ -30,20 +41,14 @@ export default async function AdvertsPage({
   }
   if (params.country) query = query.ilike('country', `%${params.country}%`)
   if (params.city) query = query.ilike('city', `%${params.city}%`)
+  if (selectedCategory) query = query.eq('category_id', selectedCategory.id)
+  const minPrice = Number(params.minPrice)
+  const maxPrice = Number(params.maxPrice)
+  if (params.minPrice && Number.isFinite(minPrice) && minPrice >= 0) query = query.gte('price', minPrice)
+  if (params.maxPrice && Number.isFinite(maxPrice) && maxPrice >= 0) query = query.lte('price', maxPrice)
 
   const { data: adverts, error } = await query
-  const { data: categories } = await supabase
-    .from('categories')
-    .select('id,slug,name')
-    .eq('approved', true)
-    .order('name')
-
-  const selectedCategory = categories?.find((category) =>
-    category.name === params.category || category.slug === params.category
-  )
-  const filteredAdverts = selectedCategory
-    ? adverts?.filter((advert) => advert.category_id === selectedCategory.id)
-    : adverts
+  const filteredAdverts = adverts
 
   return (
     <main className="min-h-screen bg-[#f7f8f5] text-zinc-950">
@@ -55,7 +60,7 @@ export default async function AdvertsPage({
       </header>
 
       <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        <form action="/adverts" method="get" className="grid gap-3 rounded-lg border border-zinc-200 bg-white p-4 md:grid-cols-[1fr_220px_150px_150px_120px]">
+        <form action="/adverts" method="get" className="grid gap-3 rounded-lg border border-zinc-200 bg-white p-4 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_200px_150px_150px_140px_140px_120px]">
           <label className="sr-only" htmlFor="search">Search adverts</label>
           <input id="search" name="search" defaultValue={params.search} className="h-12 rounded-md border border-zinc-300 px-4" placeholder="Search adverts" />
           <label className="sr-only" htmlFor="category">Category</label>
@@ -67,6 +72,10 @@ export default async function AdvertsPage({
           <input id="country" name="country" defaultValue={params.country} className="h-12 rounded-md border border-zinc-300 px-3" placeholder="Country" />
           <label className="sr-only" htmlFor="city">City</label>
           <input id="city" name="city" defaultValue={params.city} className="h-12 rounded-md border border-zinc-300 px-3" placeholder="City" />
+          <label className="sr-only" htmlFor="minPrice">Minimum price</label>
+          <input id="minPrice" name="minPrice" type="number" min="0" step="any" defaultValue={params.minPrice} className="h-12 rounded-md border border-zinc-300 px-3" placeholder="Min price" />
+          <label className="sr-only" htmlFor="maxPrice">Maximum price</label>
+          <input id="maxPrice" name="maxPrice" type="number" min="0" step="any" defaultValue={params.maxPrice} className="h-12 rounded-md border border-zinc-300 px-3" placeholder="Max price" />
           <button className="h-12 rounded-md bg-emerald-700 px-5 font-bold text-white">Search</button>
         </form>
 
