@@ -43,3 +43,119 @@ a {
 :focus-visible {
   outline: 3px solid #047857;
 }
+
+.global-preferences {
+  position: fixed;
+  z-index: 60;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 76px);
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #a1a1aa;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 18%);
+}
+
+.global-preferences select {
+  min-height: 44px;
+  max-width: 132px;
+  border: 1px solid #71717a;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #18181b;
+  padding: 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+@media (min-width: 640px) {
+  .global-preferences {
+    bottom: 16px;
+  }
+}
+
+html[data-theme="dark"] body {
+  background: #101614;
+  color: #f4f4f5;
+}
+
+html[data-theme="dark"] .bg-white {
+  background-color: #1b2421 !important;
+}
+
+html[data-theme="dark"] .bg-\[\#f4f6f2\],
+html[data-theme="dark"] .bg-\[\#f7f8f5\] {
+  background-color: #101614 !important;
+}
+
+html[data-theme="dark"] .bg-zinc-50,
+html[data-theme="dark"] .bg-zinc-100 {
+  background-color: #252f2b !important;
+}
+
+html[data-theme="dark"] .bg-emerald-50 {
+  background-color: #123d31 !important;
+}
+
+html[data-theme="dark"] .bg-amber-50 {
+  background-color: #422d0b !important;
+}
+
+html[data-theme="dark"] .bg-red-50 {
+  background-color: #481f22 !important;
+}
+
+html[data-theme="dark"] .text-zinc-950,
+html[data-theme="dark"] .text-zinc-900,
+html[data-theme="dark"] .text-zinc-800 {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="dark"] .text-zinc-700,
+html[data-theme="dark"] .text-zinc-600,
+html[data-theme="dark"] .text-zinc-500 {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="dark"] .text-emerald-900,
+html[data-theme="dark"] .text-emerald-950 {
+  color: #d1fae5 !important;
+}
+
+html[data-theme="dark"] .text-amber-950,
+html[data-theme="dark"] .text-amber-900 {
+  color: #fef3c7 !important;
+}
+
+html[data-theme="dark"] .text-red-800,
+html[data-theme="dark"] .text-red-900 {
+  color: #fecaca !important;
+}
+
+html[data-theme="dark"] .border-zinc-100,
+html[data-theme="dark"] .border-zinc-200,
+html[data-theme="dark"] .border-zinc-300 {
+  border-color: #46514c !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select,
+html[data-theme="dark"] option {
+  background-color: #1b2421;
+  color: #f4f4f5;
+  border-color: #64706a;
+}
+
+html[data-theme="dark"] .global-preferences {
+  background: #1b2421;
+  border-color: #64706a;
+}
+
+html[data-theme="dark"] .global-preferences select {
+  background: #101614;
+  color: #f4f4f5;
+  border-color: #8b9690;
+}
