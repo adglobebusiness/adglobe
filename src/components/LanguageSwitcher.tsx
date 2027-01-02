@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const languages = [
   { code: 'en', label: 'English' },
@@ -15,10 +15,22 @@ export default function LanguageSwitcher() {
       : localStorage.getItem('amamaza-language') || 'en'
   )
 
+  useEffect(() => {
+    function syncLanguage(event: Event) {
+      if (event instanceof CustomEvent && typeof event.detail === 'string') {
+        setLanguage(event.detail)
+      }
+    }
+
+    window.addEventListener('amamaza-language-change', syncLanguage)
+    return () => window.removeEventListener('amamaza-language-change', syncLanguage)
+  }, [])
+
   function changeLanguage(code: string) {
     setLanguage(code)
     localStorage.setItem('amamaza-language', code)
     document.documentElement.lang = code
+    window.dispatchEvent(new CustomEvent('amamaza-language-change', { detail: code }))
   }
 
   return (

@@ -40,7 +40,7 @@ function translateDom(root: ParentNode, language: Language) {
 
   const elements = root instanceof Element ? [root, ...Array.from(root.querySelectorAll('*'))] : Array.from((root as Document).querySelectorAll('*'))
   for (const element of elements) {
-    if (element.closest('[translate="no"], [data-user-content], input, textarea, [contenteditable="true"], script, style, code, pre')) continue
+    if (element.closest('[translate="no"], [data-user-content], [contenteditable="true"], script, style, code, pre')) continue
     for (const attribute of ['placeholder', 'aria-label', 'title']) {
       const value = element.getAttribute(attribute)
       if (value === null) continue
@@ -131,11 +131,23 @@ export default function GlobalPreferences({ children }: { children: React.ReactN
     return () => observer.disconnect()
   }, [language])
 
+  useEffect(() => {
+    function syncLanguage(event: Event) {
+      if (event instanceof CustomEvent && typeof event.detail === 'string' && event.detail in dictionaries) {
+        setLanguage(event.detail as Language)
+      }
+    }
+
+    window.addEventListener('amamaza-language-change', syncLanguage)
+    return () => window.removeEventListener('amamaza-language-change', syncLanguage)
+  }, [])
+
   function changeLanguage(value: string) {
     if (!(value in dictionaries)) return
     const next = value as Language
     setLanguage(next)
     localStorage.setItem('amamaza-language', next)
+    window.dispatchEvent(new CustomEvent('amamaza-language-change', { detail: next }))
   }
 
   function changeTheme(value: string) {
